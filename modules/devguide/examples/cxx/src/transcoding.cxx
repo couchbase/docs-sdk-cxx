@@ -10,14 +10,15 @@
 #include <tao/json.hpp>
 
 #include <couchbase/fmt/error.hxx>
-// end::imports[]
 
 #include <cstddef>
-#include <cstdint>
+#include <exception>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <system_error>
 #include <vector>
+// end::imports[]
 
 static constexpr auto connection_string{ "couchbase://127.0.0.1" };
 static constexpr auto username{ "Administrator" };
@@ -100,12 +101,14 @@ using ledger = std::vector<ledger_entry>;
 // end::csv-type[]
 
 // tag::csv-transcoder[]
+static const std::string csv_header{ "Date,Account,Amount" };
+
 struct csv_transcoder {
     using document_type = ledger;
 
     static auto encode(const ledger& entries) -> couchbase::codec::encoded_value
     {
-        std::string csv{ "Date,Account,Amount\n" };
+        std::string csv{ csv_header + "\n" };
         for (const auto& entry : entries) {
             csv += fmt::format("{},{},{}\n", entry.date, entry.account, entry.amount);
         }
@@ -131,7 +134,12 @@ struct csv_transcoder {
                                              encoded.data.size() } };
         ledger entries;
         std::string line;
-        std::getline(csv, line); // Skip the header
+        std::getline(csv, line);
+        if (line != csv_header) {
+            throw std::system_error(
+              couchbase::errc::common::decoding_failure, "csv_transcoder expects a ledger header"
+            );
+        }
         while (std::getline(csv, line)) {
             std::istringstream fields{ line };
             std::string date;
@@ -140,7 +148,13 @@ struct csv_transcoder {
             std::getline(fields, date, ',');
             std::getline(fields, account, ',');
             std::getline(fields, amount, ',');
-            entries.push_back({ date, account, std::stoi(amount) });
+            try {
+                entries.push_back({ date, account, std::stoi(amount) });
+            } catch (const std::logic_error&) {
+                throw std::system_error(
+                  couchbase::errc::common::decoding_failure, "csv_transcoder expects a whole number"
+                );
+            }
         }
         return entries;
     }
@@ -268,7 +282,11 @@ main() -> int
             } catch (const std::system_error& e) {
                 if (e.code() == couchbase::errc::common::decoding_failure) {
                     fmt::println("Unable to decode the document: {}", e.what());
+                } else {
+                    fmt::println("Error: {}", e.what());
                 }
+            } catch (const std::exception& e) {
+                fmt::println("Error: {}", e.what());
             }
         }
         // end::errors[]

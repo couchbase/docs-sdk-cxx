@@ -11,7 +11,7 @@ A transcoder converts a value to bytes when you write a document, and converts t
 It also sets the document's xref:concept-docs:nonjson.adoc#devguide_nonjson_itmflags[common flags], which record whether the content is JSON, a string, or binary data.
 A serializer converts values to and from JSON on behalf of a transcoder.
 
-The default transcoder handles most JSON documents.
+The default transcoder converts values to and from JSON.
 Choose another transcoder to store data that's not JSON, or to work with a different JSON library.
 
 The samples on this page use these headers:
@@ -80,22 +80,29 @@ When the transcoder defines a `document_type`, the transcoder is enough: `result
 All 4 are in the `couchbase::codec` namespace.
 The compiler checks the types that the 3 raw transcoders accept.
 
+In a xref:distributed-acid-transactions-from-the-sdk.adoc[transaction], use a transcoder that sets the JSON or binary common flags.
+
 [#handling-errors]
 === Handling Transcoder Errors
 
 Transcoders report a failure by throwing an exception, from the write call or from `content_as`.
 Handle these exceptions as well as the `couchbase::error` that the operation returns.
 
-For example, each transcoder checks the common flags before it decodes a document.
-Reading a binary document with `raw_string_transcoder` throws a `std::system_error` with the code `decoding_failure`:
+Each transcoder checks the common flags before it decodes a document.
+The default transcoder also reads documents with flags of 0, and the raw transcoders need their own common flags.
+
+For example, reading a binary document with `raw_string_transcoder` throws a `std::system_error` with the code `decoding_failure`:
 
 [source,{example-source-lang}]
 ----
 include::{example-source}[indent=0,tag=errors]
 ----
 
-The default transcoder also throws other standard exceptions, such as `std::logic_error` when the JSON value has a different type from the one you ask for.
-Catch `std::exception` to handle every case.
+The default transcoder also throws other standard exceptions, so catch `std::exception` as well:
+
+* `std::logic_error` when the JSON value has a different type from the one you ask for.
+* `std::runtime_error` when you write a `std::vector<std::byte>`.
+Use <<raw-binary-transcoder,`raw_binary_transcoder`>> for binary data.
 
 
 [#raw-json-transcoder]
@@ -103,6 +110,7 @@ Catch `std::exception` to handle every case.
 
 `raw_json_transcoder` stores and returns JSON as it is, without parsing it.
 Use it when your application already has serialized JSON, or passes JSON on to another system.
+The default transcoder stores a `std::string` as a JSON string value, in quotes.
 
 It accepts `std::string` and `std::vector<std::byte>`, and sets the JSON common flags.
 Make sure that the content is valid JSON before you store it, because the transcoder passes it through unchecked.
@@ -170,13 +178,15 @@ Pass the new transcoder when you write and read documents:
 include::{example-source}[indent=0,tag=serializer-use]
 ----
 
-Query results use the serializer directly.
+Query and Analytics results use the serializer directly.
 `rows_as` returns each row as the serializer's `document_type`:
 
 [source,{example-source-lang}]
 ----
 include::{example-source}[indent=0,tag=serializer-query]
 ----
+
+To get rows as your own type, pass the type as the second template argument: `rows_as<nlohmann_serializer, Type>()`.
 
 [#custom-transcoder]
 === Creating a Custom Transcoder
@@ -193,7 +203,7 @@ include::{example-source}[indent=0,tag=csv-type]
 ----
 
 CSV is not JSON, so the transcoder sets the binary common flags.
-`decode` checks the flags before it reads the data:
+The binary flags do not identify the format, so `decode` checks the CSV header as well as the flags:
 
 [source,{example-source-lang}]
 ----
@@ -210,8 +220,6 @@ Use a CSV library to handle other values.
 ----
 include::{example-source}[indent=0,tag=csv-use]
 ----
-
-To use a custom transcoder in a xref:distributed-acid-transactions-from-the-sdk.adoc[transaction], set either the JSON or the binary common flags.
 
 [#reading-flags]
 === Reading a Document's Flags
