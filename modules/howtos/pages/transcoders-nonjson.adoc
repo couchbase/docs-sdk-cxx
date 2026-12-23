@@ -1,0 +1,240 @@
+= Transcoders & Non-JSON Documents
+:description: Use transcoders and serializers to store strings, binary data, and your own formats, or to work with the JSON library of your choice.
+:lang: C++
+:example-source: devguide:example$cxx/src/transcoding.cxx
+:example-source-lang: c++
+
+[abstract]
+{description}
+
+A transcoder converts a value to bytes when you write a document, and converts the bytes back to a value when you read it.
+It also sets the document's xref:concept-docs:nonjson.adoc#devguide_nonjson_itmflags[common flags], which record whether the content is JSON, a string, or binary data.
+A serializer converts values to and from JSON on behalf of a transcoder.
+
+The default transcoder handles most JSON documents.
+Choose another transcoder to store data that's not JSON, or to work with a different JSON library.
+
+The samples on this page use these headers:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=imports]
+----
+
+
+[#default-behavior]
+== Default Behavior
+
+Reads and writes use `couchbase::codec::default_json_transcoder` unless you specify another transcoder.
+It converts values with the https://github.com/taocpp/json[taoJSON^] library, and stores them with the JSON common flags.
+
+Include `couchbase/codec/tao_json_serializer.hxx` in any file that uses the default transcoder.
+
+Pass a `tao::json::value`, a type that taoJSON supports, or a type of your own.
+For your own type, specialize https://github.com/taocpp/json/blob/main/doc/Type-Traits.md[`tao::json::traits`^]:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=user-type]
+----
+
+Then write and read the type directly:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=default]
+----
+
+
+[#choosing-a-transcoder]
+== Choosing a Transcoder
+
+Specify the transcoder for each operation, as a template argument.
+Use the same transcoder to write a document and to read it.
+
+* To write, pass the transcoder to `insert`, `upsert`, or `replace`: `collection.upsert<Transcoder>(id, content)`.
+* To read, pass the type you want and the transcoder to `content_as`: `result.content_as<Type, Transcoder>()`.
+When the transcoder defines a `document_type`, the transcoder is enough: `result.content_as<Transcoder>()`.
+
+[cols="2,2,1"]
+|===
+| Transcoder | Accepts | Common flags
+
+| `default_json_transcoder`
+| `tao::json::value`, and types that taoJSON converts
+| JSON
+
+| <<raw-json-transcoder,`raw_json_transcoder`>>
+| `std::string`, `std::vector<std::byte>`
+| JSON
+
+| <<raw-string-transcoder,`raw_string_transcoder`>>
+| `std::string`
+| String
+
+| <<raw-binary-transcoder,`raw_binary_transcoder`>>
+| `std::vector<std::byte>`
+| Binary
+|===
+
+All 4 are in the `couchbase::codec` namespace.
+The compiler checks the types that the 3 raw transcoders accept.
+
+[#handling-errors]
+=== Handling Transcoder Errors
+
+Transcoders report a failure by throwing an exception, from the write call or from `content_as`.
+Handle these exceptions as well as the `couchbase::error` that the operation returns.
+
+For example, each transcoder checks the common flags before it decodes a document.
+Reading a binary document with `raw_string_transcoder` throws a `std::system_error` with the code `decoding_failure`:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=errors]
+----
+
+The default transcoder also throws other standard exceptions, such as `std::logic_error` when the JSON value has a different type from the one you ask for.
+Catch `std::exception` to handle every case.
+
+
+[#raw-json-transcoder]
+== RawJsonTranscoder
+
+`raw_json_transcoder` stores and returns JSON as it is, without parsing it.
+Use it when your application already has serialized JSON, or passes JSON on to another system.
+
+It accepts `std::string` and `std::vector<std::byte>`, and sets the JSON common flags.
+Make sure that the content is valid JSON before you store it, because the transcoder passes it through unchecked.
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=raw-json]
+----
+
+
+[#non-json-transcoders]
+== Non-JSON Transcoders
+
+You can store strings and binary data, such as images or https://msgpack.org[MessagePack^], with the Data Service.
+Use JSON for documents that you want to query, index, or search.
+
+[#raw-string-transcoder]
+=== RawStringTranscoder
+
+`raw_string_transcoder` stores a `std::string` as it is, and sets the string common flags.
+The string is stored without the quotes and escape characters that JSON adds.
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=raw-string]
+----
+
+[#raw-binary-transcoder]
+=== RawBinaryTranscoder
+
+`raw_binary_transcoder` stores a `std::vector<std::byte>` as it is, and sets the binary common flags.
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=raw-binary]
+----
+
+
+[#custom-transcoders-and-serializers]
+== Custom Transcoders and Serializers
+
+Write a serializer to use a different JSON library.
+Write a transcoder to store a different format, or to set the common flags yourself.
+
+[#custom-serializer]
+=== Creating a Custom Serializer
+
+A serializer is a type with 2 static function templates, `serialize` and `deserialize`.
+This one uses the https://github.com/nlohmann/json[nlohmann/json^] library:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=serializer]
+----
+
+The 2 template specializations register the types with the SDK:
+
+* `is_serializer` lets you use the serializer to read query rows.
+* `is_transcoder` lets you use `json_transcoder` with your serializer in `content_as`.
+
+Pass the new transcoder when you write and read documents:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=serializer-use]
+----
+
+Query results use the serializer directly.
+`rows_as` returns each row as the serializer's `document_type`:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=serializer-query]
+----
+
+[#custom-transcoder]
+=== Creating a Custom Transcoder
+
+A transcoder is a type with static `encode` and `decode` functions.
+`encode` returns a `couchbase::codec::encoded_value`, which holds the bytes and the flags.
+`decode` takes an `encoded_value` and returns your type.
+
+This example stores a list of ledger entries as CSV:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=csv-type]
+----
+
+CSV is not JSON, so the transcoder sets the binary common flags.
+`decode` checks the flags before it reads the data:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=csv-transcoder]
+----
+
+The `is_transcoder` specialization registers the transcoder, so that `content_as` accepts it.
+The `document_type` is the type that `content_as<csv_transcoder>()` returns.
+
+NOTE: The example is for values without commas, quotes, or line breaks.
+Use a CSV library to handle other values.
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=csv-use]
+----
+
+To use a custom transcoder in a xref:distributed-acid-transactions-from-the-sdk.adoc[transaction], set either the JSON or the binary common flags.
+
+[#reading-flags]
+=== Reading a Document's Flags
+
+To find out how a document was stored, read it with a transcoder that returns the `encoded_value` unchanged:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=flags-transcoder]
+----
+
+The result has the document's bytes and its flags:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=flags-use]
+----
+
+For the ledger document, the flags are `0x03000000`, the value for binary data.
+
+
+== Further Reading
+
+* xref:concept-docs:nonjson.adoc[] describes the common flags and the formats they stand for.
+* xref:encrypting-using-sdk.adoc[] uses a transcoder to encrypt fields in JSON documents.
+* xref:kv-operations.adoc[] covers the operations that read and write documents.

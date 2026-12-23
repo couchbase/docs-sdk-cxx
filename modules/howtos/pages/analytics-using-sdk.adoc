@@ -53,7 +53,7 @@ Please see xref:howtos:error-handling.adoc[Error Handling] for details.
 
 Here we're fetching rows converted into JSON, but as with {sqlpp} (formerly N1QL) there's many more options available.
 Rows can be returned as JSON representations from multiple third party {cpp} libraries, directly as a user defined class, and more.
-Please see xref:howtos:json.adoc[JSON Libraries] for full details.
+Please see xref:howtos:transcoders-nonjson.adoc#custom-serializer[Creating a Custom Serializer] for full details.
 
 Finally, we iterate through the `rows`.
 

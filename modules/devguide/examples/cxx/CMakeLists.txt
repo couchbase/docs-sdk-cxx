@@ -75,6 +75,17 @@ cpmaddpackage(
         OPTIONS
         "COUCHBASE_CXX_ENCRYPTION_INSTALL ON")
 
+cpmaddpackage(
+        NAME
+        nlohmann_json
+        GIT_TAG
+        v3.12.0
+        VERSION
+        3.12.0
+        GITHUB_REPOSITORY
+        "nlohmann/json"
+        EXCLUDE_FROM_ALL ON)
+
 file(GLOB_RECURSE SOURCES "${PROJECT_SOURCE_DIR}/src/*.cxx")
 
 define_example(minimal)
@@ -84,4 +95,6 @@ define_example(queries)
 define_example(client_settings)
 define_example(transactions)
 define_example(data_model)
+define_example(transcoding)
+target_link_libraries(transcoding nlohmann_json::nlohmann_json)
 define_fle_example(field_level_encryption)
