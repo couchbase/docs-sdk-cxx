@@ -197,7 +197,7 @@ Mutation tokens allow enhanced durability requirements as well as advanced SQL++
 Set this to false if you do not require these features and wish to avoid the associated overhead.
 
 Name: *Network Resolution*::
-Options Method: `behavior().network(std::string)`
+Options Method: `network().preferred_network(std::string)`
 +
 Connection String Parameter: `network=<value>`
 +
