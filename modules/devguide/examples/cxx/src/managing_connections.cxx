@@ -58,3 +58,33 @@ connect()
     // #end::connect_line[]
 }
 
+std::string
+get_token()
+{
+    return "your-jwt";
+}
+
+void
+connect_with_jwt()
+{
+    // #tag::jwt-connect[]
+    // Replace get_token() with code that gets a token from your identity provider.
+    auto options = couchbase::cluster_options(couchbase::jwt_authenticator(get_token()));
+
+    auto [connect_err, cluster] = couchbase::cluster::connect("couchbases://your-ip", options).get();
+    if (connect_err) {
+        fmt::println("Unable to connect to the cluster: {}", connect_err);
+        return;
+    }
+    // #end::jwt-connect[]
+
+    // #tag::jwt-refresh[]
+    auto auth_err = cluster.set_authenticator(couchbase::jwt_authenticator(get_token()));
+    if (auth_err) {
+        fmt::println("Unable to set the new token: {}", auth_err);
+    }
+    // #end::jwt-refresh[]
+
+    cluster.close().get();
+}
+
