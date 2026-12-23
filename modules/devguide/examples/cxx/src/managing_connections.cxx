@@ -1,5 +1,7 @@
 // #tag::connection_lifecycle[]
 #include <couchbase/cluster.hxx>
+#include <fmt/format.h>
+
 #include <couchbase/fmt/error.hxx>
 
 #include <iostream>
@@ -67,7 +69,7 @@ connect_with_certificate()
     // #tag::certificate-auth[]
     auto options = couchbase::cluster_options(
       couchbase::certificate_authenticator("/path/to/client-cert.pem", "/path/to/client-key.pem"));
-    // Leave this line out if a well-known CA issued the cluster's certificate.
+    // Leave this line out if a well-known CA or the Capella CA issued the cluster's certificate.
     options.security().trust_certificate("/path/to/ca-cert.pem");
 
     auto [err, cluster] = couchbase::cluster::connect("couchbases://your-ip", options).get();
