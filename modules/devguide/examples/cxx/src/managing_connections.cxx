@@ -51,7 +51,7 @@ connect_with_password()
     // #tag::password-auth[]
     auto options = couchbase::cluster_options("username", "password");
 
-    auto [err, cluster] = couchbase::cluster::connect("couchbases://your-ip", options).get();
+    auto [err, cluster] = couchbase::cluster::connect("couchbase://your-ip", options).get();
     if (err) {
         fmt::println("Unable to connect to the cluster: {}", err);
         return;
