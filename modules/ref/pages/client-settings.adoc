@@ -28,17 +28,20 @@ include::{example-source}[tag=timeout,indent=0]
 
 These options specify the general configuration options for the client.
 
+[[authenticator]]
 Name: *Authenticator*::
 Options Method: `cluster_options` constructor parameter
 +
 Set this to the authenticator you wish to use to authenticate with the server.
 Possible options which are included in the SDK include the `password_authenticator` and `certificate_authenticator`.
 
+[[username]]
 Name: *Username / Password*::
 Options Method: `cluster_options` constructor parameters
 +
 Username and Password provide a shortcut to creating a `password_authenticator` which is then used as an Authenticator for connecting to the Cluster.
 
+[[default_retry_strategy]]
 Name: *Default Retry Strategy*::
 Options Method: `default_retry_strategy(std::shared_ptr<retry_strategy>)`
 +
@@ -46,6 +49,7 @@ Default: `best_effort_retry_strategy{ controlled_backoff }`
 +
 The retry strategy decides if an operation should be retried or canceled. While implementing a custom strategy is fairly advanced, the SDK ships with a best effort retry strategy out of the box (`best_effort_retry_strategy`). This default will retry the operation (when the error is retriable) until it either succeeds or the maximum request lifetime is reached.
 
+[[server_group]]
 Name: *Preferred Server Group Replica Reads*::
 Options Method: `cluster_options read_preference preference`
 +
@@ -63,6 +67,7 @@ NOTE: Unless you use the `couchbases://` connection string scheme, none of the o
 If you are using Capella, secure connection is the only option.
 
 
+[[trust_certificate]]
 Name: *TLS Certificate Location*::
 Options Method: `security().trust_certificate(std::string)`
 +
@@ -74,6 +79,7 @@ Path to a file containing a single X.509 certificate to trust as a Certificate A
 +
 See the xref:howtos:managing-connections.adoc#ssl[Connection Management] section for more details on how to set it up properly.
 
+[[trust_certificate_value]]
 Name: *TLS Certificates*::
 Options Method: `security().trust_certificate_value(std::string)`
 +
@@ -91,6 +97,7 @@ If you get a timeout exception, it may be a symptom of another issue; increasing
 Most timeouts can be overridden on a per-operation basis (for example, by passing a custom options block to a "get" or "query" method).
 The values set here are used as the defaults when no per-operation timeout is specified.
 
+[[key_value_timeout]]
 Name: *Key-Value Timeout*::
 Options Method: `timeouts().key_value_timeout(std::chrono::duration)`
 +
@@ -103,6 +110,7 @@ This includes all commands like `get()`, `get_from_replica()` and all mutation c
 +
 TIP: xref:concept-docs:durability-replication-failure-considerations.adoc#synchronous-writes[Durable Write operations] have their own timeout setting, `key_value_durable_timeout`, see below.
 
+[[key_value_durable_timeout]]
 Name: *Key-Value Durable Operation Timeout*::
 Options Method: `timeouts().key_value_durable_timeout(std::chrono::duration)`
 +
@@ -120,6 +128,7 @@ WARNING: The `key_value_durable_timeout` property is not part of the stable API 
 // When there's a timeout, does it stop the sync write?
 // Does it result in an ambiguous state?
 
+[[key_value_scan_timeout]]
 Name: *Key-Value Scan Timeout*::
 Options Method: `timeouts().key_value_scan_timeout(std::chrono::duration)`
 +
@@ -129,6 +138,7 @@ Default: `75s`
 +
 The Key-Value Scan timeout is used on range scans (`collection::scan()`) if not overridden by a custom timeout.
 
+[[query_timeout]]
 Name: *Query Timeout*::
 Options Method: `timeouts().query_timeout(std::chrono::duration)`
 +
@@ -139,6 +149,7 @@ Default: `75s`
 The Query timeout is used on all {sqlpp} (formerly N1QL) query operations if not overridden by a custom timeout.
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
+[[search_timeout]]
 Name: *Search Timeout*::
 Options Method: `timeouts().search_timeout(std::chrono::duration)`
 +
@@ -149,6 +160,7 @@ Default: `75s`
 The Search timeout is used on all FTS operations if not overridden by a custom timeout.
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
+[[analytics_timeout]]
 Name: *Analytics Timeout*::
 Options Method: `timeouts().analytics_timeout(std::chrono::duration)`
 +
@@ -159,6 +171,7 @@ Default: `75s`
 The Analytics timeout is used on all Analytics query operations if not overridden by a custom timeout.
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
+[[bootstrap_timeout]]
 Name: *Bootstrap Timeout*::
 Options Method: `timeouts().bootstrap_timeout(std::chrono::duration)`
 +
@@ -172,6 +185,7 @@ If the time runs out, connecting fails with an `unambiguous_timeout` error.
 +
 The resolve and connect timeouts apply to steps within this time.
 
+[[resolve_timeout]]
 Name: *Resolve Timeout*::
 Options Method: `timeouts().resolve_timeout(std::chrono::duration)`
 +
@@ -182,6 +196,7 @@ Default: `2s`
 The time to resolve a hostname to an IP address.
 If the time runs out, the SDK tries the next address, within the bootstrap timeout.
 
+[[dns_srv_timeout]]
 Name: *DNS SRV Timeout*::
 Options Method: `dns().timeout(std::chrono::duration)`
 +
@@ -193,6 +208,7 @@ The time for the DNS SRV lookup, which runs before the bootstrap timeout starts.
 If the time runs out, connecting fails with an `unambiguous_timeout` error.
 To change this timeout, also set the DNS server to query, with `dns().nameserver(std::string)`.
 
+[[connect_timeout]]
 Name: *Connect Timeout*::
 Options Method: `timeouts().connect_timeout(std::chrono::duration)`
 +
@@ -204,6 +220,7 @@ The connect timeout is used when a Bucket is opened and if not overridden by a c
 If you feel the urge to change this value to something higher, there is a good chance that your network is not properly set up.
 Connecting to the server should in practice not take longer than a second on a reasonably fast network.
 
+[[management_timeout]]
 Name: *Management Timeout*::
 Options Method: `timeouts().management_timeout(std::chrono::duration)`
 +
@@ -214,6 +231,7 @@ Default: `75s`
 The management timeout is used on all cluster management APIs (`bucket_manager`, `collection_manager`, `query_index_manager`, etc.) if not overridden by a custom timeout.
 The default is quite high because some operations (such as flushing a bucket, for example) might take a long time.
 
+[[idle_http_connection_timeout]]
 Name: *Idle HTTP Connection Timeout*::
 Options Method: `network().idle_http_connection_timeout(std::chrono::duration)`
 +
@@ -227,6 +245,7 @@ How long an unused HTTP connection stays open before the SDK closes it.
 
 These options affect cluster behavior.
 
+[[enable_unordered_execution]]
 Name: *Enable Unordered Execution*::
 Options Method: `behavior().enable_unordered_execution(bool)`
 +
@@ -238,6 +257,7 @@ From Couchbase 7.0, Out-of-Order execution allows the server to concurrently han
 +
 This is set to true by default. Note, changing the setting will only affect Server versions 7.0 onwards.
 
+[[enable_mutation_tokens]]
 Name: *Enable Mutation Tokens*::
 Options Method: `behavior().enable_mutation_tokens(bool)`
 +
@@ -248,6 +268,7 @@ Default: `true`
 Mutation tokens allow enhanced durability requirements as well as advanced SQL++ querying capabilities.
 Set this to false if you do not require these features and wish to avoid the associated overhead.
 
+[[network]]
 Name: *Network Resolution*::
 Options Method: `network().preferred_network(std::string)`
 +
@@ -269,6 +290,7 @@ If you wish to override the heuristic, you can set this value to `default` if th
 
 The client can optionally compress documents before sending them to Couchbase Server.
 
+[[enable_compression]]
 Name: *Enabling Compression*::
 Options Method: `compression().enable(bool)`
 +
@@ -279,6 +301,7 @@ Default: `true`
 If enabled, the client will compress documents before they are sent to Couchbase Server.
 If this is set to `false`, the other compression settings have no effect.
 
+[[min_size]]
 Name: *Document Minimum Size*::
 Options Method: `compression().min_size(std::size_t)`
 +
@@ -289,6 +312,7 @@ Default: `32`
 Size in bytes.
 Documents smaller than this size are never compressed.
 
+[[min_ratio]]
 Name: *Document Minimum Compressibility*::
 Options Method: `compression().min_ratio(double)`
 +
@@ -309,6 +333,7 @@ For example, with a `min_ratio` of `0.83`, compression will only be used if the 
 
 These options affect the client's tracing behaviour.
 
+[[enable_tracing]]
 Name: *Enabling Tracing*::
 Options Method: `tracing().enable(bool)`
 +
@@ -321,6 +346,7 @@ If this is set to `false`, the SDK will use the `noop_tracer`.
 
 NOTE:  Ensure you have xref:howtos:collecting-information-and-logging.adoc[logging] enabled to at least `warning` level for tracing to be logged.
 
+[[threshold_emit_interval]]
 Name: *Threshold Emit Interval*::
 Options Method: `tracing().threshold_emit_interval(std::chrono::duration)`
 +
@@ -330,6 +356,7 @@ Default: `10s`
 +
 The Threshold Emit Interval determines how often the operations-over-threshold report is emitted.
 
+[[threshold_sample_size]]
 Name: *Threshold Sample Size*::
 Options Method: `tracing().threshold_sample_size(std::size_t)`
 +
@@ -339,6 +366,7 @@ Default: `64`
 +
 The Threshold Sample Size defines the maximum number of items to log in the operations-over-threshold report.
 
+[[orphaned_emit_interval]]
 Name: *Orphaned Emit Interval*::
 Options Method: `tracing().threshold_emit_interval(std::chrono::duration)`
 +
@@ -348,6 +376,7 @@ Default: `10s`
 +
 The Orphaned Emit Interval determines how often the orphan report is emitted.
 
+[[orphaned_sample_size]]
 Name: *Orphaned Sample Size*::
 Options Method: `tracing().orphaned_sample_size(std::size_t)`
 +
