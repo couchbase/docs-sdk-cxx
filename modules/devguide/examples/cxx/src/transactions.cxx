@@ -563,6 +563,16 @@ main() -> int
     }
 
     {
+        // #tag::config-per-transaction[]
+        cluster.transactions()->run(
+          [&](auto ctx) -> couchbase::error { return {}; },
+          couchbase::transactions::transaction_options().durability_level(
+            couchbase::durability_level::persist_to_majority)
+        );
+        // #end::config-per-transaction[]
+    }
+
+    {
         tao::json::value doc1_content{ { "foo", "bar" } };
         tao::json::value doc2_content{ { "foo", "baz" } };
         // #tag::create-simple[]
