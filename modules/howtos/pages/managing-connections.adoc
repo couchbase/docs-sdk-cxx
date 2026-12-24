@@ -97,24 +97,50 @@ nodeA.example.com,nodeB.example.com
 
 For the {cpp} SDK and its wrapper SDKs, this is the main method of passing client options, such as timeout options or I/O options.
 For more details see xref:ref:client-settings.adoc[], or the latest, complete listing in the 
-// ###
-[API Reference].
+https://docs.couchbase.com/sdk-api/couchbase-cxx-client/classcouchbase_1_1cluster__options.html[API Reference].
 
 
 [#ssl]
 == Secure Connections
 
 
-
 Couchbase Server Enterprise Edition and Couchbase Capella support full encryption of client-side traffic using Transport Layer Security (TLS). 
+To enable TLS, use `couchbases://` in your connection string.
 
-// min TLS version
+[{tabs}]
+====
+Couchbase Capella::
++
+--
+The {name-sdk} includes Capella's root certificate and trusts it by default, so you do not need any other configuration.
+--
 
-// EE
+Self-Managed Couchbase Server::
++
+--
+If a well-known CA (Certificate Authority), or a CA in your system's certificate store, issued the cluster's certificate, you do not need any other configuration.
 
-// tls-no-verify vs ?
+Otherwise, give the SDK the cluster's root certificate:
 
-// auth page.
+. Get the root certificate that issued the cluster's node certificates.
+To see it in the Couchbase Server Web Console, click menu:Security[Certificates].
+For details, see xref:{version-server}@server:manage:manage-security/manage-security-settings.adoc#root-certificate-security-screen-display[Manage Security Settings].
+. Save the certificate in a text file on the client machine, including the `BEGIN CERTIFICATE` and `END CERTIFICATE` lines.
+Use SSH or a similar secure method to transfer it.
+. Pass the path of the file to `trust_certificate()`:
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=tls]
+----
+
+The SDK then trusts the certificates in this file, in place of the system's certificates, the well-known CAs, and the Capella certificate.
+
+If you have the certificate as a string instead of a file, pass the string to `trust_certificate_value()`.
+--
+====
+
+To authenticate with a client certificate instead of a password, see xref:howtos:sdk-authentication.adoc[Authentication].
 
 
 == Dealing With Network Latency

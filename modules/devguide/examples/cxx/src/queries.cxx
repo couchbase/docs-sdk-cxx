@@ -18,9 +18,9 @@
 static constexpr auto connection_string{ "couchbase://127.0.0.1" };
 static constexpr auto username{ "Administrator" };
 static constexpr auto password{ "password" };
-static constexpr auto bucket_name{ "default" };
-static constexpr auto scope_name{ couchbase::scope::default_name };
-static constexpr auto collection_name{ couchbase::collection::default_name };
+static constexpr auto bucket_name{ "travel-sample" };
+static constexpr auto scope_name{ "inventory" };
+static constexpr auto collection_name{ "airline" };
 
 auto
 main() -> int
@@ -40,7 +40,7 @@ main() -> int
 
     {
         // tag::simple[]
-        std::string statement = "SELECT * from `travel-sample` LIMIT 10;";
+        std::string statement = "SELECT * from `travel-sample`.inventory.airline LIMIT 10;";
         const auto [err, result] = cluster.query(statement, {}).get();
         // end::simple[]
 
@@ -56,7 +56,7 @@ main() -> int
     {
         // tag::get-rows[]
         const auto [err, result] =
-          cluster.query("SELECT * FROM `travel-sample` LIMIT 10;", {}).get();
+          cluster.query("SELECT * FROM `travel-sample`.inventory.airline LIMIT 10;", {}).get();
         if (err) {
             fmt::println("Error: {}", err);
         } else {
@@ -112,7 +112,7 @@ main() -> int
         // tag::request-plus[]
         const auto [err, result] = cluster
                                      .query(
-                                       "SELECT * FROM `travel-sample` LIMIT 10;",
+                                       "SELECT * FROM `travel-sample`.inventory.airline LIMIT 10;",
                                        couchbase::query_options().scan_consistency(
                                          couchbase::query_scan_consistency::request_plus
                                        )
@@ -131,7 +131,7 @@ main() -> int
         state.add(upsert_result);
         const auto [err, result] = cluster
                                      .query(
-                                       "SELECT * FROM `travel-sample` LIMIT 10;",
+                                       "SELECT * FROM `travel-sample`.inventory.airline LIMIT 10;",
                                        couchbase::query_options().consistent_with(state)
                                      )
                                      .get();
