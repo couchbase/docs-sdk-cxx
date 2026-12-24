@@ -64,6 +64,23 @@ connect_with_password()
 }
 
 void
+connect_with_cluster_ca()
+{
+    // #tag::tls[]
+    auto options = couchbase::cluster_options("username", "password");
+    options.security().trust_certificate("/path/to/cluster.cert");
+
+    auto [err, cluster] = couchbase::cluster::connect("couchbases://your-ip", options).get();
+    if (err) {
+        fmt::println("Unable to connect to the cluster: {}", err);
+        return;
+    }
+    // #end::tls[]
+
+    cluster.close().get();
+}
+
+void
 connect_with_certificate()
 {
     // #tag::certificate-auth[]
