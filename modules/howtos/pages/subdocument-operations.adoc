@@ -233,7 +233,7 @@ include::devguide:example$cxx/src/subdocument.cxx[tag=counter-dec,indent=0]
 ----
 
 The existing value for counter operations must be within range of a 64 bit signed integer.
-If the value does not exist, the operation will create it (and its parents, if _createPath_ is enabled).
+If the value does not exist, the operation will create it (and its parents, if _create_path_ is enabled).
 
 Note that there are several differences as compared to the full-document counter operations:
 
