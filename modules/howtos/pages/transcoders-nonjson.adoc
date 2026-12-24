@@ -38,6 +38,9 @@ For your own type, specialize https://github.com/taocpp/json/blob/main/doc/Type-
 include::{example-source}[indent=0,tag=user-type]
 ----
 
+The `assign` function sets which fields are stored.
+To leave a field out of the document, omit it from `assign`, and don't read it from `v` in `as`.
+
 Then write and read the type directly:
 
 [source,{example-source-lang}]
