@@ -1,8 +1,9 @@
 #include <couchbase/cluster.hxx>
 #include <couchbase/error_codes.hxx>
 
-#include <couchbase/fmt/error.hxx>
 #include <fmt/format.h>
+
+#include <couchbase/fmt/error.hxx>
 
 #include <chrono>
 
