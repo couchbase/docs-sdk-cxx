@@ -1,6 +1,7 @@
 = Provisioning Cluster Resources
 :description: Provisioning cluster resources is managed at the collection or bucket level, depending upon the service affected.
 // :page-aliases: ROOT:managing-clusters
+:page-aliases: sdk-user-management-example.adoc,ROOT:sdk-user-management-example.adoc
 :page-toclevels: 2
 
 
