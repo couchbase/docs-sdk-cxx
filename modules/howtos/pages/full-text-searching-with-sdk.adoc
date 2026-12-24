@@ -55,6 +55,18 @@ All simple query types are created in the same manner.
 Some have additional properties, which can be seen in common query type descriptions.
 Couchbase Search Service's xref:{version-server}@server:search:search-request-params.adoc#query-object[range of query types] enable powerful searching using multiple options, to ensure results are just within the range wanted.
 
+[#match-operator]
+=== Match Operator
+
+A match query for more than one word finds documents that contain any of the words.
+To find only documents that contain all of them, set the operator to `match_operator::logical_and`.
+The words can be in any order.
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=match_operator]
+----
+
 == Working with Results
 
 The result of a Search query has three components: rows, facets, and metadata.
@@ -67,6 +79,19 @@ Metadata holds additional information not directly related to your query, such a
 include::{example-source}[indent=0,tag=working_with_results]
 ----
 
+[#locations]
+=== Locations
+
+To find out where each match is, set `include_locations(true)`.
+Each row's `locations()` then gives the field, the term, its position, and its start and end offsets in bytes.
+
+[source,{example-source-lang}]
+----
+include::{example-source}[indent=0,tag=locations]
+----
+
+TIP: To get locations, the index must include term vectors for the field.
+If you're not getting the results you expect, check the index definition.
 
 == Consistency
 
