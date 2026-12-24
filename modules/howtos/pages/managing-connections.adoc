@@ -97,8 +97,7 @@ nodeA.example.com,nodeB.example.com
 
 For the {cpp} SDK and its wrapper SDKs, this is the main method of passing client options, such as timeout options or I/O options.
 For more details see xref:ref:client-settings.adoc[], or the latest, complete listing in the 
-// ###
-[API Reference].
+https://docs.couchbase.com/sdk-api/couchbase-cxx-client/classcouchbase_1_1cluster__options.html[API Reference].
 
 
 [#ssl]
