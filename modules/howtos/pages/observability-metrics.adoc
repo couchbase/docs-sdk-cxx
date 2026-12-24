@@ -1,222 +1,288 @@
 = Metrics Reporting
 :description: Individual request tracing presents a very specific (though isolated) view of the system.
-:example-source-lang: c++
-
-
+:page-toclevels: 2
 
 [abstract]
 {description}
+Metrics add the aggregated view: the number of operations that your application runs, and how long they take.
 
-In the {name-sdk}, `couchbase::metrics::otel_meter` wraps an `opentelemetry::metrics::Meter`.
-
-A complete code example showing how to instrument a Couchbase {cpp} application with `OpenTelemetry`, distributed tracing, and metrics, can be found https://github.com/couchbaselabs/couchbase-cxx-client-demo/blob/main/examples/inventory_with_opentelemetry.cpp[in our GitHub repo].
-The snippets used on this page are taken from that example.
+By default, the SDK logs a summary of these metrics at a regular interval, with the `LoggingMeter`.
+You can also send the metrics to OpenTelemetry, and from there to a metrics backend such as Prometheus.
 
 
-== Metrics Collection
+[#default-logging-meter]
+== The Default LoggingMeter
 
-The SDK's internal metric collection is activated with `options.metrics().enable(true)`:
+The `LoggingMeter` is on by default, and logs a report every 10 minutes.
+It writes the report at the `info` log level, so set up a logger at that level before you connect.
+This example also changes the interval to 30 seconds:
 
-[source,{example-source-lang}]
+[source,c++]
 ----
-  options.metrics().enable(true);
-  options.metrics().meter(std::make_shared<couchbase::metrics::otel_meter>(
-    opentelemetry::metrics::Provider::GetMeterProvider()->GetMeter(k_service_name,
-                                                                   k_service_version)));
-----
-
-
-The SDK reads the meter and tracer from the options object at connect time.
-OTel metrics and tracing must be wired into cluster options before calling `couchbase::cluster::connect()`:
-
-[source,{example-source-lang}]
-----
-  auto meter_provider = apply_opentelemetry_meter_options(options, config.metrics_config);
-  auto tracer_provider = apply_opentelemetry_tracer_options(options, config.traces_config);
-
-  auto [connect_err, cluster] =
-    couchbase::cluster::connect(config.connection_string, options).get();
-  if (connect_err) {
-    std::cout << "Unable to connect to the cluster. ec: " << connect_err.message() << "\n";
-  } else {
-    auto collection = cluster.bucket(config.bucket_name)
-                        .scope(config.scope_name)
-                        .collection(config.collection_name);
+include::devguide:example$cxx/src/observability.cxx[tag=imports,indent=0]
 ----
 
-
-== Exporting Metrics
-
-In the example, the SDK records per-operation latency histograms and retry/timeout counters, all labelled by bucket, scope, collection, and operation type.
-A `PeriodicExportingMetricReader` then pushes those measurements to the configured OTLP endpoint.
-
-[source,{example-source-lang}]
+[source,c++]
 ----
-  opentelemetry::sdk::metrics::PeriodicExportingMetricReaderOptions reader_options{};
-  reader_options.export_interval_millis = metrics.reader_export_interval;
-  reader_options.export_timeout_millis = metrics.reader_export_timeout;
-
-  std::unique_ptr<opentelemetry::sdk::metrics::MetricReader> reader{
-    new opentelemetry::sdk::metrics::PeriodicExportingMetricReader(std::move(exporter),
-                                                                   reader_options)
+include::devguide:example$cxx/src/observability.cxx[tag=metrics-configure,indent=0]
 ----
 
+Replace `connection_string`, `username`, and `password` with the values for your cluster.
 
-== Complete Code Listing
-
-=== {empty}
-
-.Complete tracing and metrics sample code: [*Click to open or collapse the listing*]
-[%collapsible]
-====
-[source,{example-source-lang}]
-----
-include::devguide:example$cxx/src/inventory_with_opentelemetry.cpp[]
-----
-====
-
-
-
-
-// Return to the below format with more info?
-
-////
-In addition, it also makes sense to capture information that aggregates request data (i.e. requests per second),
-but also data which is not tied to a specific request at all (i.e. resource utilization).
-
-The deployment situation itself is similar to the request tracer: either applications already have a metrics infrastructure in place or they don’t.
-The difference is that exposing some kind of metrics is much more common than request based tracing,
-because most production deployments at least monitor CPU and memory usage (e.g. through JMX).
-
-Metrics broadly fall into the following categories:
-
-* Request/Response Metrics (such as requests per second).
-* SDK Metrics (such as how many open collections, various queue lengths).
-* System Metrics (such as CPU usage or garbage collection performance).
-
-Right now only the first category is implemented by the SDK; more are planned.
-
-
-== The Default AggregatingMeter
-[.status]#Developer Preview#
-
-Before starting, here are all imports used in the following examples:
-
-[source,scala]
-----
-include::devguide:example$scala/Metrics.scala[tag=imports,indent=0]
-----
-
-The default implementation aggregates and logs request and response metrics.
-Since the feature is in developer preview, you need to manually enable it on the environment:
-
-[source,scala]
-----
-include::devguide:example$scala/Metrics.scala[tag=metrics-enable,indent=0]
-----
-
-By default the metrics will be emitted every 10 minutes, but you can customize the emit interval as well:
-
-[source,scala]
-----
-include::devguide:example$scala/Metrics.scala[tag=metrics-enable-custom,indent=0]
-----
-
-Once enabled, there is no further configuration needed.
-The `AggregatingMeter` will emit the collected request statistics every interval.
-A possible report looks like this (prettified for better readability):
+The report is a log message that starts with `Metrics:`, followed by JSON.
+The SDK also logs a report when the cluster closes.
+Here is a report from an application that ran 100 `get` operations and a query, formatted for readability:
 
 [source,json]
 ----
 {
-   "meta":{
-      "emit_interval_s":10
-   },
-   "query":{
-      "127.0.0.1":{
-         "total_count":9411,
-         "percentiles_us":{
-            "50.0":544.767,
-            "90.0":905.215,
-            "99.0":1589.247,
-            "99.9":4095.999,
-            "100.0":100663.295
-         }
+  "meta": {
+    "emit_interval_s": 30
+  },
+  "operations": {
+    "kv": {
+      "get": {
+        "percentiles_us": {
+          "50.0": 564,
+          "90.0": 1607,
+          "99.0": 6519,
+          "99.9": 56031,
+          "100.0": 56031
+        },
+        "total_count": 100
       }
-   },
-   "kv":{
-      "127.0.0.1":{
-         "total_count":9414,
-         "percentiles_us":{
-            "50.0":155.647,
-            "90.0":274.431,
-            "99.0":544.767,
-            "99.9":1867.775,
-            "100.0":574619.647
-         }
+    },
+    "query": {
+      "query": {
+        "percentiles_us": {
+          "50.0": 4779,
+          "90.0": 4779,
+          "99.0": 4779,
+          "99.9": 4779,
+          "100.0": 4779
+        },
+        "total_count": 1
       }
-   }
+    }
+  }
 }
 ----
 
-Each report contains one object for each service that got used and is further separated on a per-node basis so they can be analyzed in isolation.
+The `operations` object has an entry for each service that the application used, with the operations on that service.
+Each operation has the number of times it ran since the last report, and percentiles of its duration in microseconds.
+For reports logged at the regular interval, divide `total_count` by `emit_interval_s` to calculate operations per second.
 
-For each service / host combination, a total amount of recorded requests is reported, as well as percentiles from a histogram in microseconds.
-The meta section on top contains information such as the emit interval in seconds, so tooling can later calculate numbers like requests per second.
+Set these options with `cluster_options::metrics()`:
 
-The `AggregatingMeter` can be configured on the environment as shown above.
-The following table shows the currently available properties:
-
-.AggregatingMeterConfig Properties
-[options="header"]
-[cols="4,3,8"]
+.Metrics Options
+[cols="2,2,4",options="header"]
 |===
-| Property       | Default | Description
+| Option | Default | Description
 
-| `enabled`   | false | If the `AggregatingMeter` should be enabled.
-
-| `emitInterval` | 600 seconds | The interval where found orphans are emitted.
+| `enable` | `true` | Whether the SDK collects metrics.
+| `emit_interval` | 10 minutes | How often the `LoggingMeter` logs a report.
+| `meter` | The `LoggingMeter` | The meter that receives the metrics.
+See <<opentelemetry-integration>>.
 |===
 
 
+[#opentelemetry-integration]
 == OpenTelemetry Integration
-[.status]#Developer Preview#
 
-The SDK supports plugging in any `OpenTelemetry` metrics consumer instead of using the default `AggregatingMeter`.
-To do this, first you need to add an additional dependency to your application:
+To send metrics to OpenTelemetry, wrap an OpenTelemetry meter in `couchbase::metrics::otel_meter`, and pass it to the cluster options in place of the `LoggingMeter`.
 
-[source,sbt]
+=== Add the Dependencies
+
+Install the SDK with https://github.com/cpm-cmake/CPM.cmake[CPM.cmake], as described in xref:hello-world:start-using-sdk.adoc[], with its OpenTelemetry support turned on.
+Then link your application to the OpenTelemetry metrics library and the exporter for the OpenTelemetry Protocol (OTLP):
+
+[source,cmake,subs="+attributes"]
 ----
-libraryDependencies += "com.couchbase.client" % "metrics-opentelemetry" % "0.1.4"
-----
+CPMAddPackage(
+  NAME
+  couchbase_cxx_client
+  GIT_TAG
+  {sdk_current_version}
+  VERSION
+  {sdk_current_version}
+  GITHUB_REPOSITORY
+  "couchbase/couchbase-cxx-client"
+  OPTIONS
+  "COUCHBASE_CXX_CLIENT_STATIC_BORINGSSL ON"
+  "COUCHBASE_CXX_CLIENT_BUILD_SHARED ON"
+  "COUCHBASE_CXX_CLIENT_BUILD_OPENTELEMETRY ON")
 
-Now you can initialise the SDK with OpenTelemetry:
-
-[source,scala]
-----
-include::devguide:example$scala/Metrics.scala[tag=metrics-otel,indent=0]
-----
-
-
-== Micrometer Integration
-[.status]#Developer Preview#
-
-In addition to OpenTelemetry, we also provide a module so you can hook up the SDK metrics to Micrometer.
-
-[source,xml]
-----
-libraryDependencies += "com.couchbase.client" % "metrics-micrometer" % "0.1.0"
-----
-
-In addition to the facade you also need to include your micrometer implementation of choice.
-Once you've created the a Micrometer `MeterRegistry`, you need to wrap it and pass it into the environment:
-
-[source,scala]
-----
-   val config: Try[ClusterEnvironment] = ClusterEnvironment.builder
-      .meter(MicrometerMeter.wrap(meterRegistry))
-      .build
+target_link_libraries(
+  my_application
+  couchbase_cxx_client
+  opentelemetry_metrics
+  opentelemetry_exporter_otlp_http_metric)
 ----
 
-At this point the metrics are hooked up to Micrometer and will be reported as `cb.requests` (as a `Counter`) and `cb.responses` (as a `DistributionSummary`).
-////
+Replace `my_application` with the name of your CMake target.
+
+Add these headers:
+
+[source,c++]
+----
+include::devguide:example$cxx/src/observability.cxx[tag=metrics-otel-imports,indent=0]
+----
+
+The examples use these namespace aliases:
+
+[source,c++]
+----
+include::devguide:example$cxx/src/observability.cxx[tag=metrics-namespaces,indent=0]
+----
+
+=== Create the Exporter and the Reader
+
+The exporter sends metrics to an OTLP receiver.
+The reader collects the metrics and passes them to the exporter, in this example every 5 seconds:
+
+[source,c++]
+----
+include::devguide:example$cxx/src/observability.cxx[tag=metrics-otel-exporter,indent=0]
+----
+
+[#histogram-boundaries]
+=== Set the Histogram Boundaries
+
+The SDK records durations in seconds, and most operations take milliseconds or less.
+Set boundaries that match, so that the percentiles you calculate from the histogram are meaningful:
+
+[source,c++]
+----
+include::devguide:example$cxx/src/observability.cxx[tag=metrics-otel-view,indent=0]
+----
+
+=== Create the Meter Provider
+
+The meter provider combines the view and the reader.
+The `service.name` attribute identifies your application in the metrics backend:
+
+[source,c++]
+----
+include::devguide:example$cxx/src/observability.cxx[tag=metrics-otel-provider,indent=0]
+----
+
+=== Connect to the Cluster
+
+Pass the meter to the cluster options before you connect:
+
+[source,c++]
+----
+include::devguide:example$cxx/src/observability.cxx[tag=metrics-otel-connect,indent=0]
+----
+
+=== Run Operations
+
+The SDK now records a measurement for every operation.
+This example reads a document from the `travel-sample` bucket:
+
+[source,c++]
+----
+include::devguide:example$cxx/src/observability.cxx[tag=metrics-otel-operations,indent=0]
+----
+
+=== Flush the Metrics Before Exit
+
+Close the cluster, then flush the meter provider, so that the last metrics are exported before the application exits:
+
+[source,c++]
+----
+include::devguide:example$cxx/src/observability.cxx[tag=metrics-otel-flush,indent=0]
+----
+
+[#exported-metric]
+=== The Exported Metric
+
+The SDK exports the `db.client.operation.duration` histogram, which holds the duration of each operation in seconds.
+It has these attributes:
+
+.Attributes of `db.client.operation.duration`
+[cols="2,3",options="header"]
+|===
+| Attribute | Description
+
+| `db.system.name` | Always `couchbase`.
+| `couchbase.service` | The service that handled the operation, such as `kv` or `query`.
+| `db.operation.name` | The operation, such as `get`, `upsert`, or `query`.
+| `db.namespace` | The bucket, for operations on a bucket.
+| `couchbase.scope.name` | The scope, for operations on a scope or collection.
+| `couchbase.collection.name` | The collection, for operations on a collection.
+| `couchbase.cluster.name`, `couchbase.cluster.uuid` | The cluster, when the server reports its name and UUID.
+| `error.type` | The error, for operations that failed.
+|===
+
+[#testing]
+=== Testing
+
+To test the setup on your own machine, run the https://opentelemetry.io/docs/collector/[OpenTelemetry Collector] and Prometheus in Docker.
+
+Create a file named `otel.yaml`:
+
+[source,yaml]
+----
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: '0.0.0.0:4318'
+
+exporters:
+  debug:
+    verbosity: detailed
+  prometheus:
+    endpoint: '0.0.0.0:10000'
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      exporters: [prometheus, debug]
+    traces:
+      receivers: [otlp]
+      exporters: [debug]
+----
+
+Create a file named `prometheus.yaml`:
+
+[source,yaml]
+----
+scrape_configs:
+  - job_name: 'otel-collector'
+    scrape_interval: 1s
+    static_configs:
+      - targets: ['otel:10000']
+----
+
+Start the Collector and Prometheus:
+
+[source,console]
+----
+docker network create shared
+docker run -d --rm --name otel --network shared -p 4318:4318 -v "${PWD}/otel.yaml:/etc/otel-local-config.yaml" otel/opentelemetry-collector --config /etc/otel-local-config.yaml
+docker run -d --rm --name prometheus --network shared -p 9090:9090 -v "${PWD}/prometheus.yaml:/etc/prometheus/prometheus.yml" prom/prometheus
+----
+
+* The containers share a network, so Prometheus reaches the Collector by its container name.
+* The application sends metrics to the Collector over OTLP/HTTP, on port 4318.
+* Prometheus collects the metrics from the Collector, on port 10000.
+
+Now run your application.
+
+Then check each step:
+
+. Run `docker logs otel`.
+The `debug` exporter logs each `db.client.operation.duration` metric that the Collector receives.
+. Open the Prometheus UI at http://localhost:9090 and query `db_client_operation_duration_seconds_count`.
+Prometheus adds the unit to the metric name, and replaces the dots in names with underscores.
+. In an application that keeps running and exporting metrics, query the 99th percentile of the duration of each operation, in seconds:
++
+[source,promql]
+----
+histogram_quantile(0.99, sum by (le, db_operation_name) (rate(db_client_operation_duration_seconds_bucket[5m])))
+----
+
+If a query returns no data, open http://localhost:9090/api/v1/targets to check that Prometheus can reach the Collector.

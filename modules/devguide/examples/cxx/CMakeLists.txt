@@ -15,6 +15,16 @@ macro(define_example name)
             couchbase_cxx_client)
 endmacro()
 
+macro(define_otel_example name)
+    define_example(${name})
+    target_link_libraries(
+            ${name}
+            opentelemetry_metrics
+            opentelemetry_trace
+            opentelemetry_exporter_otlp_http
+            opentelemetry_exporter_otlp_http_metric)
+endmacro()
+
 macro(define_fle_example name)
     add_executable(${name} src/${name}.cxx)
     target_include_directories(${name} PUBLIC ${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/private)
@@ -59,6 +69,7 @@ cpmaddpackage(
         OPTIONS
         "COUCHBASE_CXX_CLIENT_EMBED_MOZILLA_CA_BUNDLE OFF"
         "COUCHBASE_CXX_CLIENT_STATIC_BORINGSSL ON"
+        "COUCHBASE_CXX_CLIENT_BUILD_OPENTELEMETRY ON"
         "COUCHBASE_CXX_CLIENT_INSTALL ON"
         "COUCHBASE_CXX_CLIENT_BUILD_SHARED ON"
         "COUCHBASE_CXX_CLIENT_BUILD_STATIC OFF")
@@ -85,3 +96,4 @@ define_example(client_settings)
 define_example(transactions)
 define_example(data_model)
 define_fle_example(field_level_encryption)
+define_otel_example(observability)
