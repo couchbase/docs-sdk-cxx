@@ -223,6 +223,22 @@ main() -> int
 
     {
         // clang-format off
+        // #tag::vector_index_rabitq[]
+        std::string statement = R"(
+          CREATE VECTOR INDEX `color_desc_rabitq`
+            ON `vector-sample`.`color`.`rgb`(`embedding_vector_dot` VECTOR)
+            WITH { "dimension": 1536, "similarity": "L2", "description": "IVF,RaBitQ" }
+        )";
+        auto [err, res] = cluster.query(statement, {}).get();
+        if (err) {
+            fmt::println("Error: {}", err);
+        }
+        // #end::vector_index_rabitq[]
+        // clang-format on
+    }
+
+    {
+        // clang-format off
         // #tag::vector_search_with_query_hyperscale_index[]
         auto [err, res] =
           cluster
