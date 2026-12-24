@@ -118,6 +118,29 @@ tracing_logging()
 }
 
 void
+orphan_logging()
+{
+    // tag::orphan-configure[]
+    // The SDK logs its reports once the application has set up a logger.
+    couchbase::logger::initialize_console_logger();
+    couchbase::logger::set_level(couchbase::logger::log_level::warn);
+
+    auto options = couchbase::cluster_options(username, password);
+    options.tracing()
+      .orphaned_emit_interval(std::chrono::seconds{ 30 })
+      .orphaned_sample_size(10);
+
+    auto [err, cluster] = couchbase::cluster::connect(connection_string, options).get();
+    // end::orphan-configure[]
+    if (err) {
+        std::cerr << "Unable to connect to the cluster: " << err.message() << "\n";
+        return;
+    }
+    run_operations(cluster);
+    cluster.close().get();
+}
+
+void
 metrics_otel()
 {
     // tag::metrics-otel-exporter[]
@@ -241,6 +264,7 @@ main()
 {
     metrics_logging();
     tracing_logging();
+    orphan_logging();
     metrics_otel();
     tracing_otel();
     return 0;
