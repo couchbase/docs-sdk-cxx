@@ -1,5 +1,7 @@
 // #tag::connection_lifecycle[]
 #include <couchbase/cluster.hxx>
+#include <fmt/format.h>
+
 #include <couchbase/fmt/error.hxx>
 
 #include <iostream>
@@ -44,6 +46,41 @@ main(int argc, const char* argv[])
     return 0;
 }
 // #end::connection_lifecycle[]
+
+void
+connect_with_password()
+{
+    // #tag::password-auth[]
+    auto options = couchbase::cluster_options("username", "password");
+
+    auto [err, cluster] = couchbase::cluster::connect("couchbase://your-ip", options).get();
+    if (err) {
+        fmt::println("Unable to connect to the cluster: {}", err);
+        return;
+    }
+    // #end::password-auth[]
+
+    cluster.close().get();
+}
+
+void
+connect_with_certificate()
+{
+    // #tag::certificate-auth[]
+    auto options = couchbase::cluster_options(
+      couchbase::certificate_authenticator("/path/to/client-cert.pem", "/path/to/client-key.pem"));
+    // Leave this line out if a well-known CA or the Capella CA issued the cluster's certificate.
+    options.security().trust_certificate("/path/to/ca-cert.pem");
+
+    auto [err, cluster] = couchbase::cluster::connect("couchbases://your-ip", options).get();
+    if (err) {
+        fmt::println("Unable to connect to the cluster: {}", err);
+        return;
+    }
+    // #end::certificate-auth[]
+
+    cluster.close().get();
+}
 
 void
 connect()
