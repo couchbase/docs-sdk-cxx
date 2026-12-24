@@ -183,6 +183,15 @@ options.dns().timeout(std::chrono::seconds{1});
 options.dns().nameserver("1.1.1.1");
 ----
 
+If you do not use DNS SRV records, you can turn off the lookup.
+This also stops the SDK logging a message when it finds no records:
+
+[source,cpp]
+----
+auto [err, cluster] =
+    couchbase::cluster::connect("couchbases://example.com?enable_dns_srv=false", options).get();
+----
+
 
 
 ////
