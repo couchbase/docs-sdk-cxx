@@ -39,7 +39,7 @@ The SDK directly supports the https://github.com/taocpp/json[taoJSON] library, w
 
 In addition you can supply and receive JSON as a `std::string` or `std::vector<std::byte>`, opening the door to any JSON library.
 
-Support for other JSON libraries can also be added by defining your own custom JSON serializers, which is described in more detail in xref:json.adoc[this guide].
+Support for other JSON libraries can also be added by defining your own custom JSON serializers, which is described in more detail in xref:transcoders-nonjson.adoc#custom-serializer[Creating a Custom Serializer].
 
 
 == Upsert

@@ -16,9 +16,9 @@
 static constexpr auto connection_string{ "couchbase://127.0.0.1" };
 static constexpr auto username{ "Administrator" };
 static constexpr auto password{ "password" };
-static constexpr auto bucket_name{ "default" };
-static constexpr auto scope_name{ couchbase::scope::default_name };
-static constexpr auto collection_name{ couchbase::collection::default_name };
+static constexpr auto bucket_name{ "travel-sample" };
+static constexpr auto scope_name{ "inventory" };
+static constexpr auto collection_name{ "hotel" };
 
 auto
 main() -> int
@@ -40,9 +40,9 @@ main() -> int
         // #tag::get[]
         auto [err, result] = collection
                                .lookup_in(
-                                 "customer123",
+                                 "hotel_1368",
                                  couchbase::lookup_in_specs{
-                                   couchbase::lookup_in_specs::get("addresses.delivery.country"),
+                                   couchbase::lookup_in_specs::get("country"),
                                  }
                                )
                                .get();
@@ -59,9 +59,9 @@ main() -> int
     {
         // #tag::get-callback[]
         collection.lookup_in(
-          "customer123",
+          "hotel_1368",
           couchbase::lookup_in_specs{
-            couchbase::lookup_in_specs::get("addresses.delivery.country"),
+            couchbase::lookup_in_specs::get("country"),
           },
           {},
           [](auto err, auto result) {
@@ -81,9 +81,9 @@ main() -> int
         // #tag::exists[]
         auto [err, result] = collection
                                .lookup_in(
-                                 "customer123",
+                                 "hotel_1368",
                                  couchbase::lookup_in_specs{
-                                   couchbase::lookup_in_specs::exists("addresses.delivery.does_not_exist"),
+                                   couchbase::lookup_in_specs::exists("geo.does_not_exist"),
                                  }
                                )
                                .get();
@@ -99,10 +99,10 @@ main() -> int
         // #tag::combine[]
         auto [err, result] = collection
                                .lookup_in(
-                                 "customer123",
+                                 "hotel_1368",
                                  couchbase::lookup_in_specs{
-                                   couchbase::lookup_in_specs::get("addresses.delivery.country"),
-                                   couchbase::lookup_in_specs::exists("addresses.delivery.does_not_exist"),
+                                   couchbase::lookup_in_specs::get("country"),
+                                   couchbase::lookup_in_specs::exists("geo.does_not_exist"),
                                  }
                                )
                                .get();
@@ -118,9 +118,9 @@ main() -> int
         // #tag::upsert[]
         auto [err, result] = collection
                                .mutate_in(
-                                 "customer123",
+                                 "hotel_1368",
                                  couchbase::mutate_in_specs{
-                                   couchbase::mutate_in_specs::upsert("email", "dougr86@hotmail.com"),
+                                   couchbase::mutate_in_specs::upsert("email", "hotel1368@example.com"),
                                  }
                                )
                                .get();
@@ -136,9 +136,9 @@ main() -> int
         // #tag::insert[]
         auto [err, result] = collection
                                .mutate_in(
-                                 "customer123",
+                                 "hotel_1368",
                                  couchbase::mutate_in_specs{
-                                   couchbase::mutate_in_specs::insert("email", "dougr86@hotmail.com"),
+                                   couchbase::mutate_in_specs::insert("email", "hotel1368@example.com"),
                                  }
                                )
                                .get();
@@ -156,10 +156,10 @@ main() -> int
         // #tag::mutation-combine[]
         auto [err, result] = collection
                                .mutate_in(
-                                 "customer123",
+                                 "hotel_1368",
                                  couchbase::mutate_in_specs{
-                                   couchbase::mutate_in_specs::remove("addresses.billing"),
-                                   couchbase::mutate_in_specs::replace("email", "dougr96@hotmail.com"),
+                                   couchbase::mutate_in_specs::remove("fax"),
+                                   couchbase::mutate_in_specs::replace("email", "hotel1368@example.com"),
                                  }
                                )
                                .get();
@@ -172,14 +172,14 @@ main() -> int
         // #tag::array-append[]
         auto [err, result] = collection
                                .mutate_in(
-                                 "customer123",
+                                 "hotel_1368",
                                  couchbase::mutate_in_specs{
-                                   couchbase::mutate_in_specs::array_append("purchases.complete", 777),
+                                   couchbase::mutate_in_specs::array_append("public_likes", "Mike Rutherford"),
                                  }
                                )
                                .get();
 
-        // purchases.complete is now [339, 976, 442, 666, 777]
+        // public_likes is now ["Georgette Rutherford V", ..., "Laila Ernser", "Mike Rutherford"]
         // #end::array-append[]
     }
 
@@ -187,13 +187,13 @@ main() -> int
         // #tag::array-prepend[]
         auto [err, result] = collection
                                .mutate_in(
-                                 "customer123",
+                                 "hotel_1368",
                                  couchbase::mutate_in_specs{
-                                   couchbase::mutate_in_specs::array_prepend("purchases.complete", 18),
+                                   couchbase::mutate_in_specs::array_prepend("public_likes", "John Smith"),
                                  }
                                )
                                .get();
-        // purchases.abandoned is now [18, 157, 49, 999]
+        // public_likes is now ["John Smith", "Georgette Rutherford V", ...]
         // #end::array-prepend[]
     }
 
@@ -230,7 +230,7 @@ main() -> int
         // #tag::array-unique[]
         auto [err1, result1] =
           collection
-            .mutate_in("customer123", couchbase::mutate_in_specs{ couchbase::mutate_in_specs::array_add_unique("purchases.complete", 95) })
+            .mutate_in("hotel_1368", couchbase::mutate_in_specs{ couchbase::mutate_in_specs::array_add_unique("public_likes", std::string{ "Terry Smith" }) })
             .get();
 
         // Just for demo, a production app should check the result properly
@@ -238,9 +238,9 @@ main() -> int
 
         auto [err2, result2] = collection
                                  .mutate_in(
-                                   "customer123",
+                                   "hotel_1368",
                                    couchbase::mutate_in_specs{
-                                     couchbase::mutate_in_specs::array_add_unique("purchases.complete", 95),
+                                     couchbase::mutate_in_specs::array_add_unique("public_likes", std::string{ "Terry Smith" }),
                                    }
                                  )
                                  .get();
@@ -254,15 +254,25 @@ main() -> int
         // #end::array-unique[]
 
         // Just resetting the array...
-        std::vector<tao::json::value> arr = { 339, 976, 442, 666 };
+        std::vector<tao::json::value> arr = {
+            "Georgette Rutherford V",
+            "Ms. Devante Bruen",
+            "Anderson Schmidt",
+            "Mr. Kareem Harvey",
+            "Tessie Shields",
+            "Floyd Bradtke III",
+            "Maurice McDermott",
+            "Michel Franecki",
+            "Laila Ernser",
+        };
         tao::json::value arr_json{};
         arr_json.set_array(arr);
 
         auto [err, result] = collection
                                .mutate_in(
-                                 "customer123",
+                                 "hotel_1368",
                                  couchbase::mutate_in_specs{
-                                   couchbase::mutate_in_specs::upsert("purchases.complete", arr_json),
+                                   couchbase::mutate_in_specs::upsert("public_likes", arr_json),
                                  }
                                )
                                .get();
@@ -282,6 +292,19 @@ main() -> int
                                )
                                .get();
         // #end::array-insert[]
+    }
+
+    {
+        // #tag::array-replace[]
+        auto [err, result] = collection
+                               .mutate_in(
+                                 "hotel_1368",
+                                 couchbase::mutate_in_specs{
+                                   couchbase::mutate_in_specs::replace("public_likes[0]", "Mike Rutherford"),
+                                 }
+                               )
+                               .get();
+        // #end::array-replace[]
     }
 
     {
@@ -331,7 +354,7 @@ main() -> int
         // #tag::create-path[]
         auto [err, result] = collection
                                .mutate_in(
-                                 "customer123",
+                                 "hotel_1368",
                                  couchbase::mutate_in_specs{
                                    couchbase::mutate_in_specs::upsert(
                                      "level_0.level_1.foo.bar.phone",
@@ -350,15 +373,21 @@ main() -> int
     {
         // #tag::concurrent[]
         auto future1 = collection.mutate_in(
-          "customer123",
+          "hotel_1368",
           couchbase::mutate_in_specs{
-            couchbase::mutate_in_specs::array_append("purchases.complete", 99),
+            couchbase::mutate_in_specs::array_append("public_likes", "Ann Smith"),
           }
         );
         auto future2 = collection.mutate_in(
-          "customer123",
+          "hotel_1368",
           couchbase::mutate_in_specs{
-            couchbase::mutate_in_specs::array_append("purchases.abandoned", 101),
+            couchbase::mutate_in_specs::array_append(
+              "reviews",
+              tao::json::value{
+                { "author", "Nedra Cronin" },
+                { "content", "Very nice hotel" },
+              }
+            ),
           }
         );
 
@@ -417,9 +446,9 @@ main() -> int
         // #tag::any-replica[]
         auto [err, result] = collection
                 .lookup_in_any_replica(
-                        "customer123",
+                        "hotel_1368",
                         couchbase::lookup_in_specs{
-                                couchbase::lookup_in_specs::get("addresses.delivery.country"),
+                                couchbase::lookup_in_specs::get("country"),
                         }
                 )
                 .get();
@@ -438,9 +467,9 @@ main() -> int
         // #tag::all-replicas[]
         auto [err, result] = collection
                 .lookup_in_all_replicas(
-                        "customer123",
+                        "hotel_1368",
                         couchbase::lookup_in_specs{
-                                couchbase::lookup_in_specs::get("addresses.delivery.country"),
+                                couchbase::lookup_in_specs::get("country"),
                         }
                 )
                 .get();
@@ -457,6 +486,43 @@ main() -> int
         // #end::all-replicas[]
 
 
+    }
+
+    {
+        // #tag::xattr-write[]
+        auto [err, result] = collection
+                               .mutate_in(
+                                 "hotel_1368",
+                                 couchbase::mutate_in_specs{
+                                   couchbase::mutate_in_specs::upsert("audit.reviewed_by", "jsmith")
+                                     .xattr()
+                                     .create_path(),
+                                 }
+                               )
+                               .get();
+        if (err) {
+            fmt::println("Error: {}", err);
+        }
+        // #end::xattr-write[]
+    }
+
+    {
+        // #tag::xattr-read[]
+        auto [err, result] = collection
+                               .lookup_in(
+                                 "hotel_1368",
+                                 couchbase::lookup_in_specs{
+                                   couchbase::lookup_in_specs::get("audit.reviewed_by").xattr(),
+                                 }
+                               )
+                               .get();
+        if (err) {
+            fmt::println("Error: {}", err);
+        } else {
+            auto reviewer = result.content_as<std::string>(0);
+            fmt::println("Reviewed by: {}", reviewer); // "jsmith"
+        }
+        // #end::xattr-read[]
     }
 
     cluster.close().get();

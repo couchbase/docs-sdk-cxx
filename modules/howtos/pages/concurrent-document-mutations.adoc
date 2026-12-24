@@ -31,5 +31,7 @@ include::{version-common}@sdk:shared:partial$cas.adoc[tag=locking]
 include::{example-source}[indent=0,tag=lockAndUnlock]
 ----
 
-If the item has already been locked, the SDK will return a `couchbase::errc::common::cas_mismatch` error code, which means that the operation could not be executed temporarily, but may succeed later on.
+If the item is already locked, the SDK retries a _get-and-lock_, or a mutation without the correct CAS, until the lock is released or the operation times out.
+If it times out, the SDK returns a `couchbase::errc::common::ambiguous_timeout` error code.
+An _unlock_ with the wrong CAS fails immediately with `couchbase::errc::common::cas_mismatch`.
 

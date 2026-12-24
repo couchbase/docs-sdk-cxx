@@ -24,9 +24,9 @@ include::{version-common}@sdk:pages:partial$certificates.adoc[]
 
 Our xref:hello-world:start-using-sdk.adoc[Getting Started] guide introduced basic authentication against a Couchbase cluster:
 
-[source,scala]
+[source,cpp]
 ----
-include::devguide:example$scala/Auth.scala[tag=basic,indent=0]
+include::devguide:example$cxx/src/managing_connections.cxx[tag=password-auth,indent=0]
 ----
 
 include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=rbac]
@@ -34,15 +34,27 @@ include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=rbac]
 include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=cert-auth]
 
 
-== Authenticating a Scala Client by Certificate
+== Authenticating a {cpp} Client by Certificate
 
-For sample procedures whereby certificates can be generated and deployed, see xref:{version-server}@server:manage:manage-security/manage-certificates.adoc[Manage Certificates].
-The rest of this document assumes that the processes there, or something similar, have been followed.
-That is, a cluster certificate has been created and installed on the server, a client certificate has been created, and it is stored in a JVM keystore along with the cluster's certificate.
+To learn how to generate and deploy certificates, see xref:{version-server}@server:manage:manage-security/manage-certificates.adoc[Manage Certificates].
+The rest of this section assumes that you have followed those processes, or something similar.
+Client certificate handling must also be enabled on the cluster.
+See xref:{version-server}@server:manage:manage-security/enable-client-certificate-handling.adoc[Enable Client-Certificate Handling].
 
-[source,scala]
+For the following example, you need these PEM files:
+
+* The client certificate.
+If the file holds a certificate chain, put the client certificate first.
+* The private key for the client certificate.
+* The cluster's root certificate.
+The SDK already trusts well-known Certificate Authorities (CAs) and the Capella CA, so you do not need this file if one of them issued the cluster's certificate.
+
+Pass the paths of the client certificate and its private key to `certificate_authenticator`, and the path of the root certificate to `trust_certificate()`.
+Certificate authentication needs a TLS connection, so use a connection string that starts with `couchbases://`.
+
+[source,cpp]
 ----
-include::devguide:example$scala/Auth.scala[tag=auth,indent=0]
+include::devguide:example$cxx/src/managing_connections.cxx[tag=certificate-auth,indent=0]
 ----
 
 

@@ -55,6 +55,21 @@ Here we're talking to a local development cluster.
 For Capella, this will need `couchbases://` for TLS, followed by your Capella cluster name -- see xref:cloud:get-started:connect.adoc[].
 The client certificate for connecting to Capella is included in the {name-SDK} installation.
 
+To check that specific services are ready before you use them, call `wait_until_ready` with the service types in link:++https://docs.couchbase.com/sdk-api/couchbase-cxx-client/structcouchbase_1_1wait__until__ready__options.html++[`wait_until_ready_options`].
+By default, it waits for all available services.
+List services that your cluster runs, because the call waits for each one until the timeout.
+
+[source,{example-source-lang}]
+----
+auto bucket = cluster.bucket("travel-sample");
+auto ready_options = couchbase::wait_until_ready_options{}.service_types(
+  { couchbase::service_type::key_value, couchbase::service_type::query });
+auto ready_err = bucket.wait_until_ready(std::chrono::seconds(10), ready_options).get();
+if (ready_err) {
+  fmt::println("The services are not ready: {}", ready_err);
+}
+----
+
 
 
 
@@ -128,7 +143,7 @@ IMPORTANT: If you are connecting from _IPv6-only_ environment, you cannot connec
 
 Some DNS caching providers (notably, home routers) can’t handle an SRV record that’s large -- if you have DNS-SRV issues with such a set-up, reduce your DNS-SRV to only include three records.
 [_For development only, not production._]. 
-Our xref:troubleshooting-cloud-connections.adoc[Troubleshooting Cloud Connections] page will help you to diagnose this and other problems -- as well as introducing the SDK doctor tool.
+Our xref:troubleshooting-cloud-connections.adoc[Troubleshooting Connections] page will help you to diagnose this and other problems -- as well as introducing the SDK doctor tool.
 
 
 == Complex Environments
@@ -166,6 +181,15 @@ and can also pass in a timeout value:
 ----
 options.dns().timeout(std::chrono::seconds{1});
 options.dns().nameserver("1.1.1.1");
+----
+
+If you do not use DNS SRV records, you can turn off the lookup.
+This also stops the SDK logging a message when it finds no records:
+
+[source,cpp]
+----
+auto [err, cluster] =
+    couchbase::cluster::connect("couchbases://example.com?enable_dns_srv=false", options).get();
 ----
 
 
