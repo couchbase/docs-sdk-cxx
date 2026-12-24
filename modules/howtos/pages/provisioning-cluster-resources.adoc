@@ -50,14 +50,75 @@ Management operations in the SDK may be performed through several interfaces dep
 -- see link:++https://docs.couchbase.com/sdk-api/couchbase-cxx-client/classcouchbase_1_1search__index__manager.html++[API docs].
 
 
+== Index Management
 
+In general, you will rarely need to work with Index Managers from the SDK.
+For those occasions when you do, this section shows how to manage query indexes.
+For the other index managers, see the API docs, linked above.
 
+=== QueryIndexManager
 
+The `collection_query_index_manager` class contains the means for managing the query indexes on a collection.
+It can be instantiated through the `collection::query_indexes()` method.
 
+[source,c++]
+----
+include::devguide:example$cxx/src/query_index_manager.cxx[tag=creating-index-mgr,indent=0]
+----
 
+The manager works on the indexes of one collection.
+To manage the indexes on another collection, call `query_indexes()` on that collection.
 
+include::{version-common}@sdk:shared:partial$flush-info-pars.adoc[tag=query-index-manager-intro]
 
+The example below shows how to create a simple primary index on the collection, by calling the `create_primary_index()` method.
 
+.Creating a primary index
+
+[source,c++]
+----
+include::devguide:example$cxx/src/query_index_manager.cxx[tag=primary,indent=0]
+----
+
+When a primary index name is not specified, the SDK will create the index as `#primary` by default.
+However, if you wish to provide a custom name, you can set `index_name` in `create_primary_query_index_options`.
+
+The example also sets the `ignore_if_exists` option.
+When set to `true`, this option ensures that an error is not returned if an index under the same name already exists.
+
+Creating a _secondary_ index follows a similar approach, with some minor differences:
+
+.Creating a secondary index
+
+[source,c++]
+----
+include::devguide:example$cxx/src/query_index_manager.cxx[tag=secondary,indent=0]
+----
+
+The `create_index()` method requires an index name to be provided, along with the fields to create the index on.
+
+Indexes can take a long time to build if the collection contains a lot of documents.
+In these situations, build the indexes in the background.
+To do this, set the `build_deferred` option to `true`, and then call the `build_deferred_indexes()` method.
+Use the `watch_indexes()` method to wait until the indexes are online.
+
+.Deferring index creation
+
+[source,c++]
+----
+include::devguide:example$cxx/src/query_index_manager.cxx[tag=defer-indexes,indent=0]
+----
+
+To delete a query index you can use the `drop_index()` or `drop_primary_index()` methods.
+Which one you use depends on the type of query index you wish to drop.
+To drop a primary index that has a custom name, call `drop_index()` with that name.
+
+.Deleting an index
+
+[source,c++]
+----
+include::devguide:example$cxx/src/query_index_manager.cxx[tag=drop-primary-or-secondary-index,indent=0]
+----
 
 
 ////
@@ -204,71 +265,6 @@ include::devguide:example$scala/CollectionManagerExample.scala[tag=scopeAdmin, i
 
 // see also https://issues.couchbase.com/browse/CBSE-16834 
 
-
-== Index Management
-
-include::{version-common}@sdk:shared:partial$flush-info-pars.adoc[tag=index-management-intro]
-
-=== QueryIndexManager
-
-The `QueryIndexManager` interface contains the means for managing indexes used for queries. +
-It can be accessed via `Cluster.queryIndexes`.
-
-[source,scala]
-----
-include::devguide:example$scala/QueryIndexManagerExample.scala[tag=creating-index-mgr,indent=0]
-----
-
-include::{version-common}@sdk:shared:partial$flush-info-pars.adoc[tag=query-index-manager-intro]
-
-The example below shows how to create a simple primary index, restricted to a named scope and collection, by calling the `createPrimaryIndex()` method.
-Note that you cannot provide a named scope or collection separately, both must be set for the `QueryIndexManager` to create an index on the relevant keyspace path. 
-
-.Creating a primary index
-
-[source,scala]
-----
-include::devguide:example$scala/QueryIndexManagerExample.scala[tag=primary,indent=0]
-----
-
-When a primary index name is not specified, the SDK will create the index as `#primary` by default.
-However, if you wish to provide a custom name, you can simply pass an `indexName` argument to `createPrimaryIndex()`.
-
-You may have noticed that the example also sets the `ignoreIfExists` boolean flag. 
-When set to `true`, this optional argument ensures that an error is not thrown if an index under the same name already exists.
-
-Creating a _secondary_ index follows a similar approach, with some minor differences:
-
-.Creating a secondary index
-
-[source,scala]
-----
-include::devguide:example$scala/QueryIndexManagerExample.scala[tag=secondary,indent=0]
-----
-
-The `createIndex()` method requires an index name to be provided, along with the fields to create the index on.
-Like the _primary_ index, you can restrict a _secondary_ index to a named scope and collection.
-
-Indexes can easily take a long time to build if they contain a lot of documents.
-In these situations, it is more ideal to build indexes in the background.
-To achieve this we can use the `deferred` boolean option, and set it to `true`.
-
-.Deferring index creation
-
-[source,scala]
-----
-include::devguide:example$scala/QueryIndexManagerExample.scala[tag=defer-indexes,indent=0]
-----
-
-To delete a query index you can use the `dropIndex()` or `dropPrimaryIndex()` methods. 
-Which one you use depends on the type of query index you wish to drop from the cluster.
-
-.Deleting an index
-
-[source,scala]
-----
-include::devguide:example$scala/QueryIndexManagerExample.scala[tag=drop-primary-or-secondary-index,indent=0]
-----
 
 // * Search - note & link to FTS page & API?
 
