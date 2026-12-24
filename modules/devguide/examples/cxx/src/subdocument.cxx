@@ -295,6 +295,19 @@ main() -> int
     }
 
     {
+        // #tag::array-replace[]
+        auto [err, result] = collection
+                               .mutate_in(
+                                 "hotel_1368",
+                                 couchbase::mutate_in_specs{
+                                   couchbase::mutate_in_specs::replace("public_likes[0]", "Mike Rutherford"),
+                                 }
+                               )
+                               .get();
+        // #end::array-replace[]
+    }
+
+    {
         // #tag::counter-inc[]
         auto [err, result] = collection
                                .mutate_in(
