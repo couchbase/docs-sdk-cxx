@@ -1,5 +1,6 @@
 = Hello World
 // :page-aliases: ROOT:getting-started.adoc,ROOT:start-using.adoc,ROOT:hello-couchbase.adoc,ROOT:start-using-sdk.adoc
+:page-aliases: student-record-developer-tutorial.adoc
 :page-toclevels: 3
 :description: Install, connect, try. A quick start guide to get you up and running with Couchbase and the {name-sdk}.
 // :forum-link: https://www.couchbase.com/forums/c/c-sdk/7
@@ -341,7 +342,6 @@ a collection’s name is unique within the scope.
 
 
 More details can be found on the xref:concept-docs:data-model.adoc[Data Model page].
-// The xref:student-record-developer-tutorial.adoc[Student Records Tutorial] gives an introduction to data modeling in a document database alongside using the {name-sdk}.
 
 
 == What Next?
