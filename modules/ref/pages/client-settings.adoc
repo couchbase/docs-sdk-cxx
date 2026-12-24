@@ -368,7 +368,7 @@ The Threshold Sample Size defines the maximum number of items to log in the oper
 
 [[orphaned_emit_interval]]
 Name: *Orphaned Emit Interval*::
-Options Method: `tracing().threshold_emit_interval(std::chrono::duration)`
+Options Method: `tracing().orphaned_emit_interval(std::chrono::duration)`
 +
 Connection String: N/A
 +
