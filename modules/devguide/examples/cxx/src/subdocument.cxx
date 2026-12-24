@@ -475,6 +475,43 @@ main() -> int
 
     }
 
+    {
+        // #tag::xattr-write[]
+        auto [err, result] = collection
+                               .mutate_in(
+                                 "hotel_1368",
+                                 couchbase::mutate_in_specs{
+                                   couchbase::mutate_in_specs::upsert("audit.reviewed_by", "jsmith")
+                                     .xattr()
+                                     .create_path(),
+                                 }
+                               )
+                               .get();
+        if (err) {
+            fmt::println("Error: {}", err);
+        }
+        // #end::xattr-write[]
+    }
+
+    {
+        // #tag::xattr-read[]
+        auto [err, result] = collection
+                               .lookup_in(
+                                 "hotel_1368",
+                                 couchbase::lookup_in_specs{
+                                   couchbase::lookup_in_specs::get("audit.reviewed_by").xattr(),
+                                 }
+                               )
+                               .get();
+        if (err) {
+            fmt::println("Error: {}", err);
+        } else {
+            auto reviewer = result.content_as<std::string>(0);
+            fmt::println("Reviewed by: {}", reviewer); // "jsmith"
+        }
+        // #end::xattr-read[]
+    }
+
     cluster.close().get();
     return 0;
 }
