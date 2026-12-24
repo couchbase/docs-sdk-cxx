@@ -89,7 +89,7 @@ The above example demonstrates returning the results as a `tao::json::value` usi
 
 In addition to `rows_as<S,T>` we provide accessors for common use cases like `rows_as_json` and `rows_as_binary`.
 
-Please see xref:json.adoc[this guide] for more information on the supported ways of working with JSON.
+Please see xref:transcoders-nonjson.adoc#custom-serializer[Creating a Custom Serializer] to work with another JSON library.
 
 The rows can be iterated as follows:
 
