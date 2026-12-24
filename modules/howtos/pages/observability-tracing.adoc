@@ -1,5 +1,6 @@
 = Request Tracing
 :description: Collecting information about an individual request and its response is an essential feature of every observability stack.
+:page-aliases: transactions-tracing.adoc
 :page-toclevels: 2
 
 [abstract]
