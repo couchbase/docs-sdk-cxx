@@ -84,6 +84,9 @@ You can check whether an error occurred like this:
 include::{example-source}/[tag=simple-results,indent=0]
 ----
 
+If a query fails, the SDK returns an error with a code such as `couchbase::errc::common::parsing_failure` or `couchbase::errc::query::planning_failure`.
+For what each error means, see xref:ref:error-codes.adoc[].
+
 The returned `query_result` contains an `rows_as<S,T>` method, allowing the results to be converted into something useful.
 The above example demonstrates returning the results as a `tao::json::value` using the serializer `couchbase::codec::tao_json_serializer`, that uses the _taoJSON_ library.
 
