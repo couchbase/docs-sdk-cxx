@@ -26,6 +26,13 @@ include::{example-source}[indent=0,tag=imports]
 ----
 
 Search queries are executed at Cluster level (not bucket or collection).
+The examples search an index called `travel-sample-index-hotel-description`.
+
+:search-index: travel-sample-index-hotel-description
+:search-index-description:
+
+include::{version-common}@sdk:shared:partial$search-index-prerequisites.adoc[]
+
 Here is a __match_query__ example that looks for the text 'swanky' using a defined index:
 
 [source,{example-source-lang}]
@@ -46,7 +53,7 @@ For information about pagination in Search responses, see xref:server:fts:fts-se
 
 All simple query types are created in the same manner.
 Some have additional properties, which can be seen in common query type descriptions.
-Couchbase Search Service's xref:{version-server}@server:fts:fts-query-types.adoc[range of query types] enable powerful searching using multiple options, to ensure results are just within the range wanted.
+Couchbase Search Service's xref:{version-server}@server:search:search-request-params.adoc#query-object[range of query types] enable powerful searching using multiple options, to ensure results are just within the range wanted.
 
 == Working with Results
 
@@ -63,7 +70,8 @@ include::{example-source}[indent=0,tag=working_with_results]
 
 == Consistency
 
-Like the Couchbase Query Service, the Search Service allows provides optional _Read-Your-Own-Writes (RYOW)_ consistency, ensuring results contain information from updated indexes:
+Like the Couchbase Query Service, the Search Service allows provides optional _Read-Your-Own-Writes (RYOW)_ consistency, ensuring results contain information from updated indexes.
+In this example, `collection` is the `hotel` collection in the `inventory` scope of the `travel-sample` bucket:
 
 [source,{example-source-lang}]
 ----

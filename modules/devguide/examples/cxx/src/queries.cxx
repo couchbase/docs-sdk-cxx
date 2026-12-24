@@ -11,6 +11,7 @@
 #include <couchbase/fmt/cas.hxx>
 #include <couchbase/fmt/error.hxx>
 
+#include <chrono>
 #include <iostream>
 // #end::imports[]
 
@@ -138,6 +139,21 @@ main() -> int
             fmt::println("Error: {}", err);
         }
         // end::at-plus[]
+    }
+
+    {
+        // tag::timeout[]
+        const auto [err, result] =
+          cluster
+            .query(
+              "SELECT * FROM `travel-sample`.inventory.airline LIMIT 10;",
+              couchbase::query_options().timeout(std::chrono::seconds(10))
+            )
+            .get();
+        if (err) {
+            fmt::println("Error: {}", err);
+        }
+        // end::timeout[]
     }
 
     {

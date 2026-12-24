@@ -477,11 +477,12 @@ main() -> int
     {
         // #tag::query-insert[]
         cluster.transactions()->run([&](auto ctx) -> couchbase::error {
-            ctx->query("INSERT INTO `default` VALUES ('doc', {'hello':'world'})"); // <1>
+            ctx->query("INSERT INTO `travel-sample` VALUES ('doc', {'hello':'world'})"); // <1>
 
             // Performing a 'Read Your Own Write'
-            auto [err, result] =
-              ctx->query("SELECT `default`.* FROM `default` WHERE META().id = 'doc'"); // <2>
+            auto [err, result] = ctx->query(
+              "SELECT `travel-sample`.* FROM `travel-sample` WHERE META().id = 'doc'" // <2>
+            );
             fmt::println("Result Count = {}", result.meta_data().metrics().value().result_count());
 
             return {};
@@ -492,11 +493,14 @@ main() -> int
     {
         // #tag::query-kv-mix[]
         cluster.transactions()->run([&](auto ctx) -> couchbase::error {
-            ctx->insert(collection, "doc", tao::json::value{ { "hello", "world" } }); // <1>
+            ctx->insert(
+              collection, "doc-greeting", tao::json::value{ { "hello", "world" } } // <1>
+            );
 
             // Performing a 'Read Your Own Write'
-            auto [err, result] =
-              ctx->query("SELECT `default`.* FROM `default` WHERE META().id = 'doc'"); // <2>
+            auto [err, result] = ctx->query(
+              "SELECT `travel-sample`.* FROM `travel-sample` WHERE META().id = 'doc-greeting'" // <2>
+            );
             fmt::println("Result Count = {}", result.meta_data().metrics().value().result_count());
 
             return {};
@@ -556,6 +560,16 @@ main() -> int
               std::chrono::seconds(30)
             ));
         // #end::config[]
+    }
+
+    {
+        // #tag::config-per-transaction[]
+        cluster.transactions()->run(
+          [&](auto ctx) -> couchbase::error { return {}; },
+          couchbase::transactions::transaction_options().durability_level(
+            couchbase::durability_level::persist_to_majority)
+        );
+        // #end::config-per-transaction[]
     }
 
     {

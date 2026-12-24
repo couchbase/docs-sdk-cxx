@@ -95,7 +95,7 @@ main()
         // #tag::consistency[]
         const tao::json::value hotel{
             { "name", "Hotel California" },
-            { "desc", "Such a lonely place" },
+            { "description", "Such a lonely place" },
         };
 
         auto [insert_err, insert_res] = collection.insert("newHotel", hotel).get();
@@ -107,7 +107,7 @@ main()
 
             auto request = couchbase::search_request(couchbase::match_query("lonely"));
             auto options = couchbase::search_options().limit(10).consistent_with(mutation_state);
-            auto [search_err, search_res] = cluster.search("travel-sample-index", request, options).get();
+            auto [search_err, search_res] = cluster.search("travel-sample-index-hotel-description", request, options).get();
             // ...
         }
         // #end::consistency[]

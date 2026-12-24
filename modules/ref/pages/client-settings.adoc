@@ -120,6 +120,15 @@ WARNING: The `key_value_durable_timeout` property is not part of the stable API 
 // When there's a timeout, does it stop the sync write?
 // Does it result in an ambiguous state?
 
+Name: *Key-Value Scan Timeout*::
+Options Method: `timeouts().key_value_scan_timeout(std::chrono::duration)`
++
+Connection String Parameter: N/A
++
+Default: `75s`
++
+The Key-Value Scan timeout is used on range scans (`collection::scan()`) if not overridden by a custom timeout.
+
 Name: *Query Timeout*::
 Options Method: `timeouts().query_timeout(std::chrono::duration)`
 +
@@ -150,6 +159,40 @@ Default: `75s`
 The Analytics timeout is used on all Analytics query operations if not overridden by a custom timeout.
 Note that it is set to such a high timeout compared to key/value since it can affect hundreds or thousands of rows.
 
+Name: *Bootstrap Timeout*::
+Options Method: `timeouts().bootstrap_timeout(std::chrono::duration)`
++
+Connection String Parameter: `bootstrap_timeout=<duration>`
++
+Default: `10s`
++
+The total time for the SDK to connect to a node, authenticate, and get the cluster configuration.
+The SDK tries each address in turn until it connects or the time runs out.
+If the time runs out, connecting fails with an `unambiguous_timeout` error.
++
+The resolve and connect timeouts apply to steps within this time.
+
+Name: *Resolve Timeout*::
+Options Method: `timeouts().resolve_timeout(std::chrono::duration)`
++
+Connection String Parameter: `resolve_timeout=<duration>`
++
+Default: `2s`
++
+The time to resolve a hostname to an IP address.
+If the time runs out, the SDK tries the next address, within the bootstrap timeout.
+
+Name: *DNS SRV Timeout*::
+Options Method: `dns().timeout(std::chrono::duration)`
++
+Connection String Parameter: N/A
++
+Default: `500ms`
++
+The time for the DNS SRV lookup, which runs before the bootstrap timeout starts.
+If the time runs out, connecting fails with an `unambiguous_timeout` error.
+To change this timeout, also set the DNS server to query, with `dns().nameserver(std::string)`.
+
 Name: *Connect Timeout*::
 Options Method: `timeouts().connect_timeout(std::chrono::duration)`
 +
@@ -170,6 +213,15 @@ Default: `75s`
 +
 The management timeout is used on all cluster management APIs (`bucket_manager`, `collection_manager`, `query_index_manager`, etc.) if not overridden by a custom timeout.
 The default is quite high because some operations (such as flushing a bucket, for example) might take a long time.
+
+Name: *Idle HTTP Connection Timeout*::
+Options Method: `network().idle_http_connection_timeout(std::chrono::duration)`
++
+Connection String Parameter: `idle_http_connection_timeout=<duration>`
++
+Default: `4.5s`
++
+How long an unused HTTP connection stays open before the SDK closes it.
 
 == Behavior Options
 
@@ -197,7 +249,7 @@ Mutation tokens allow enhanced durability requirements as well as advanced SQL++
 Set this to false if you do not require these features and wish to avoid the associated overhead.
 
 Name: *Network Resolution*::
-Options Method: `behavior().network(std::string)`
+Options Method: `network().preferred_network(std::string)`
 +
 Connection String Parameter: `network=<value>`
 +

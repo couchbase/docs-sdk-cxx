@@ -200,6 +200,8 @@ Couchbase Capella::
 include::{example-source}[indent=0,tag=connect_capella]
 ----
 
+Set `connection_string` to your endpoint, for example `couchbases://cb.<your-endpoint>.cloud.couchbase.com`.
+
 Note, the client certificate for connecting to a Capella cluster is included in the SDK installation.
 --
 

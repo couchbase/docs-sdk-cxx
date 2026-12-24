@@ -89,7 +89,7 @@ The above example demonstrates returning the results as a `tao::json::value` usi
 
 In addition to `rows_as<S,T>` we provide accessors for common use cases like `rows_as_json` and `rows_as_binary`.
 
-Please see xref:json.adoc[this guide] for more information on the supported ways of working with JSON.
+Please see xref:transcoders-nonjson.adoc#custom-serializer[Creating a Custom Serializer] to work with another JSON library.
 
 The rows can be iterated as follows:
 
@@ -155,6 +155,21 @@ And the `at_plus` level is represented with `query_options.consistent_with()`:
 ----
 include::{example-source}[tag=at-plus,indent=0]
 ----
+
+== Timeout
+
+Use the `timeout` option to set how long the SDK waits for a query.
+If you don't set it, the SDK uses the xref:ref:client-settings.adoc#timeout-options[Query Timeout] client setting, which is 75 seconds by default.
+
+[source,{example-source-lang}]
+----
+include::{example-source}[tag=timeout,indent=0]
+----
+
+When the time runs out, the SDK returns a timeout error.
+If the query is marked as readonly with `query_options.readonly(true)`, this is an `errc::common::unambiguous_timeout`, and no data was changed.
+For any other query it can be an `errc::common::ambiguous_timeout`, which means the statement might have changed data.
+Check the data before you run the statement again.
 
 
 == Querying at Scope Level
