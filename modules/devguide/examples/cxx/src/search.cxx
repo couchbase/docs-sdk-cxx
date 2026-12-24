@@ -1,4 +1,6 @@
 // tag::imports[]
+#include <fmt/format.h>
+
 #include <couchbase/cluster.hxx>
 #include <couchbase/fmt/error.hxx>
 #include <couchbase/match_all_query.hxx>
@@ -66,6 +68,41 @@ main()
             // Handle rows
         }
         // #end::match_query[]
+    }
+
+    {
+        // #tag::match_operator[]
+        auto request = couchbase::search_request(
+          couchbase::match_query("swanky hotel").match_operator(couchbase::match_operator::logical_and));
+
+        auto [err, res] = cluster.search("travel-sample-index-hotel-description", request).get();
+        // #end::match_operator[]
+    }
+
+    {
+        // #tag::locations[]
+        auto request = couchbase::search_request(couchbase::match_query("swanky"));
+        auto options = couchbase::search_options().include_locations(true);
+
+        auto [err, res] = cluster.search("travel-sample-index-hotel-description", request, options).get();
+
+        if (err) {
+            fmt::println("Got an error doing search: {}", err);
+        } else {
+            for (const auto& row : res.rows()) {
+                if (const auto& locations = row.locations(); locations) {
+                    for (const auto& location : locations->get_all()) {
+                        fmt::println("{}: {} in {}, start {}, end {}",
+                                     row.id(),
+                                     location.term(),
+                                     location.field(),
+                                     location.start_offset(),
+                                     location.end_offset());
+                    }
+                }
+            }
+        }
+        // #end::locations[]
     }
 
     {
