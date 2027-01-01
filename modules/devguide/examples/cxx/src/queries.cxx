@@ -157,6 +157,21 @@ main() -> int
     }
 
     {
+        // tag::use-replica[]
+        const auto [err, result] =
+          cluster
+            .query(
+              "SELECT * FROM `travel-sample`.inventory.airline LIMIT 10;",
+              couchbase::query_options().use_replica(true)
+            )
+            .get();
+        if (err) {
+            fmt::println("Error: {}", err);
+        }
+        // end::use-replica[]
+    }
+
+    {
         // tag::scope-level[]
         const auto [err, result] = scope.query("SELECT * FROM airline LIMIT 10;", {}).get();
         if (err) {
