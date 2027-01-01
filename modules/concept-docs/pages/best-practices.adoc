@@ -20,37 +20,20 @@
 // see .NET doc on this
 
 
-From batching and reactive APIs, to unit tests and handling errors.
-There's plenty that can be done to remove bottlenecks in development and in performance, and this page can be your checklist of areas not to neglect as you develop your app.
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tag=intro]
 
 
 
 == Security
 
-But before worrying about bottlenecks, let's put security concerns first.
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tag=security]
 
-Security is a process, and not just a set of checkboxes -- but there are key areas you must check off as you move from development, through testing, to deploying in production.
-
-
-=== Roles and RBAC
-
-include::{version-common}@sdk:pages:partial$rbac.adoc[tag=security]
-
-
-// *TODO* update and add Capella here
-
-
-// ==== Users, Resources, Roles, and Privileges
-
-include::{version-common}@sdk:pages:partial$rbac.adoc[tag=roles]
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tags=rbac;!rbac-user-api]
 
 
 == Performance
 
-Couchbase's Data Service uses a fast binary protocol, which will always outperform JSON streamed over HTTP from {sqlpp} queries.
-If you know the key (ID) of a document, then use the xref:howtos:kv-operations.adoc[Data Service].
-
-If you need pessimistic logging, in particular if you need to lock documents for multi-document ACID transactions, then anything you can do at the schema level to reduce the number of documents locked simultaneously wil remvoe a bottleneck to updating the affected documents.  
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tag=performance]
 
 
 
@@ -61,10 +44,7 @@ If you need pessimistic logging, in particular if you need to lock documents for
 // https://couchbasecloud.atlassian.net/wiki/spaces/CST/pages/1993769712/Java+-+Debugging+KV+Timeouts
 // in Support wiki
 
-* LAN-type connection of client and server is recommended in production, but WAN development is a reality pre-production.
-Ensure that you're familiar with the 
-xref:ref:client-settings.adoc#constrained-network-environments[best timeout options for WAN environments],
-or at least set a xref:ref:client-settings.adoc#wan-development[WAN development Configuration Profile].
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tag=timeout-no-wait]
 
 
 // write after more LZA added
@@ -199,19 +179,7 @@ Example usage:
 
 == Additional Information
 
-SDKs are client to Couchbase Server -- whether Capella Database-As-A-Service, or self-managed -- and in some areas it would be wise to take a fully rounded approach.
-Read up on security and performance considerations relevant to your use case.
-
-=== Couchbase Security Best Practices
-
-* xref:cloud:security:security.adoc[Security Best Practices in Capella]
-* xref:server:learn:security/security-overview.adoc[Security for self-managed Couchbase Server]
-
-=== Role-Based Access Control
-
-// *TODO* add Capella info
-
-include::{version-common}@sdk:pages:partial$rbac.adoc[tag=info]
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tag=additional]
 
 
 
